@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bmode="pin">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -71,7 +71,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .kv{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;background:var(--s2)}
 .kv pre{margin:6px 0 0;max-height:110px;overflow:auto;font-size:11px;white-space:pre-wrap;word-break:break-all;color:var(--muted)}
 .log{font-size:12px;color:var(--muted)}.log b{color:var(--text)}
-#menu{position:fixed;z-index:80;width:300px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px #0004;padding:6px;display:none}
+#menu{position:fixed;z-index:80;width:300px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px #0004;padding:6px;display:none}
 #menu .m{display:flex;gap:4px;align-items:center;padding:4px 6px}
 #menu .m>span{width:50px;font-size:11px;color:var(--muted)}
 #menu .m button{padding:2px 4px;flex:1;font-size:12px;min-width:0}
@@ -89,8 +89,30 @@ dialog textarea{width:100%;height:250px;font-family:ui-monospace,Menlo,monospace
 :root[data-bar="bottom"] .tab{border-radius:0 0 9px 9px;border-top:0;border-bottom:1px solid transparent}
 :root[data-bar="bottom"] .tab.on{top:-1px;border-bottom-color:var(--line)}
 :root[data-bar="bottom"] #toast{bottom:150px}
-#dock{position:fixed;z-index:40;display:none;gap:8px;padding:8px;background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:calc(var(--r) + 8px);box-shadow:0 8px 28px #0003;align-items:center}
+#dock{position:fixed;z-index:55;transition:opacity .45s;display:none;gap:8px;padding:8px;background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:calc(var(--r) + 8px);box-shadow:0 8px 28px #0003;align-items:center}
 #dock.on{display:flex}
+#dock.idle{opacity:.22}
+#dock.drag{transition:none;opacity:1;cursor:grabbing}
+.dg{flex:none;cursor:grab;color:var(--muted);text-align:center;font-size:16px;line-height:1;padding:2px 6px;user-select:none;touch-action:none}
+#mback{position:fixed;inset:0;z-index:79;display:none;background:transparent}
+#bar{flex:none;display:flex;flex-direction:column;order:0}
+:root[data-bar="bottom"] #bar{order:3}
+:root:not([data-bmode="pin"]) #bar{position:fixed;left:0;right:0;z-index:58;transition:transform .22s;box-shadow:0 0 30px #0004}
+:root[data-bar="top"]:not([data-bmode="pin"]) #bar{top:0;transform:translateY(-102%)}
+:root[data-bar="bottom"]:not([data-bmode="pin"]) #bar{bottom:0;transform:translateY(102%)}
+:root:not([data-bmode="pin"]) #bar.show{transform:none}
+#bh,#bs{display:none;position:fixed;z-index:57}
+#bs{left:0;right:0;height:8px}
+#bh{left:16px;padding:3px 14px;font-size:12px;opacity:.75;border-radius:0 0 12px 12px}
+:root[data-bmode="auto"] #bs{display:block}
+:root:not([data-bmode="pin"]) #bh{display:block}
+#bar.show~#bh{display:none!important}
+:root[data-bar="top"] #bs,:root[data-bar="top"] #bh{top:0}
+:root[data-bar="bottom"] #bs,:root[data-bar="bottom"] #bh{bottom:0}
+:root[data-bar="bottom"] #bh{border-radius:12px 12px 0 0}
+#bh:hover{opacity:1}
+#bz{position:fixed;left:0;right:0;height:84px;background:color-mix(in srgb,var(--accent) 28%,transparent);border:2px dashed var(--accent);z-index:90;display:none;pointer-events:none}
+#menu .it.ok{margin-top:4px;background:var(--accent);color:#fff;text-align:center;border-radius:8px}
 #dock[data-pos="bottom"]{left:50%;transform:translateX(-50%);flex-direction:row;max-width:96vw;overflow-x:auto}
 #dock[data-pos="left"]{left:12px;top:50%;transform:translateY(-50%);flex-direction:column}
 #dock[data-pos="right"]{right:12px;top:50%;transform:translateY(-50%);flex-direction:column}
@@ -125,21 +147,24 @@ dialog textarea{width:100%;height:250px;font-family:ui-monospace,Menlo,monospace
 :root[data-dock="bottom"] main{padding-bottom:calc(var(--dz,44px) + 48px)}
 :root[data-dock="left"] main{padding-left:calc(var(--dz,44px) + 40px)}
 :root[data-dock="right"] main{padding-right:calc(var(--dz,44px) + 40px)}
-@media (max-width:760px){.wrap{flex-direction:column}aside{width:100%;max-height:34vh;border-right:0;border-bottom:1px solid var(--line)}#grid{--cols:1!important}.panel{grid-column:1/-1!important}.rr{display:none}#wn{width:130px}}
+@media (max-width:760px){.wrap{flex-direction:column}aside{width:100%;max-height:34vh;border-right:0;border-bottom:1px solid var(--line)}#grid{--cols:1!important}.panel{grid-column:1/-1!important}.rr{display:none}#menu{left:8px!important;right:8px;width:auto;max-width:none;top:auto!important;bottom:8px}#wn{width:130px}}
 </style>
 </head>
 <body>
+<div id="bar">
 <div class="top">
   <button class="i" id="sb" title="Toggle sidebar">☰</button>
-  <div class="logo">▦</div><input id="wn" spellcheck="false" title="Rename your workspace">
+  <div class="logo" id="logo" title="Drag up or down to move the control bar" style="cursor:grab;touch-action:none">▦</div><input id="wn" spellcheck="false" title="Rename your workspace">
   <span class="grow"></span>
   <div class="seg" id="cs" title="Columns"></div>
   <button id="insp">⛁ Data <span id="cnt">0</span></button>
   <button id="imp">⬆ Import HTML</button>
+  <button id="pin" title="Control bar mode: pinned, auto-hide or hidden"></button><button id="fz" title="Focus mode: hide everything (Alt+F)">⛶</button>
   <button id="set">⚙ Customize</button>
   <input type="file" id="file" accept=".html,.htm" multiple hidden>
 </div>
-<div class="tabs" id="tabs"></div>
+<div class="tabs" id="tabs"></div></div>
+<button id="bh" title="Show the control bar">☰ Controls</button><div id="bs"></div><div id="bz"></div>
 <div class="wrap">
 <aside id="side">
   <input type="search" id="q" placeholder="Search apps…">
@@ -162,9 +187,11 @@ dialog textarea{width:100%;height:250px;font-family:ui-monospace,Menlo,monospace
     <div class="row"><div class="lbl">Theme</div><div class="seg" id="s-theme"></div></div>
     <div class="row"><div class="lbl">Background</div><div class="seg" id="s-bg"></div></div>
     <div class="row"><div class="lbl">Control bar position</div><div class="seg" id="s-bar"></div></div>
+    <div class="row"><div class="lbl">Control bar visibility</div><div class="seg" id="s-bmode"></div></div>
     <div class="row"><div class="lbl">Dock (workspace switcher)</div><div class="seg" id="s-dock"></div></div>
     <div class="row"><div class="lbl">Dock labels (show workspace names)</div><div class="seg" id="s-dlbl"></div></div>
     <div class="row"><div class="lbl">Dock position</div><div class="seg" id="s-dpos"></div></div>
+    <div class="row"><div class="lbl">Auto-fade dock when idle</div><div class="seg" id="s-dfade"></div></div>
     <div class="row"><div class="lbl">Dock icon size · <span id="dv"></span>px</div><input type="range" id="dd" min="32" max="64"></div>
     <div class="row"><div class="lbl">Panel density</div><div class="seg" id="s-d"></div></div>
     <div class="row"><div class="lbl">Corner roundness · <span id="rv"></span>px</div><input type="range" id="rr" min="0" max="24"></div>
@@ -176,7 +203,7 @@ dialog textarea{width:100%;height:250px;font-family:ui-monospace,Menlo,monospace
 </div>
 
 <div id="dock"></div>
-<div id="menu"></div>
+<div id="mback"></div><div id="menu"></div>
 <dialog id="dlg">
   <h3 style="margin-top:0" id="dt">New app</h3>
   <input class="fld" id="nm" placeholder="App name" style="margin-bottom:8px">
@@ -193,7 +220,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');cle
 const BRIDGE='<script>window.shell={state:{},_l:[],get(k){return k?this.state[k]:this.state},publish(k,v){parent.postMessage({shell:1,k:k,v:v},"*")},on(f){this._l.push(f);f(this.state)}};addEventListener("message",function(e){if(e.data&&e.data.shellState){shell.state=e.data.shellState;shell._l.forEach(function(f){f(shell.state)})}});<\/script>';
 const COLORS=['#0f766e','#2563eb','#7c3aed','#db2777','#dc2626','#ea580c','#ca8a04','#475569'];
 const ICONS=['📁','📊','🧩','📝','🗂️','⚡','🎯','🧪','🏠','🛠️','📈','⭐'];
-const DEF={accent:'#0f766e',theme:'auto',bg:'dots',d:'comfortable',r:12,gap:12,cols:2,side:true,bar:'top',dock:true,dpos:'bottom',dsz:44,dhide:false,dlbl:false};
+const DEF={accent:'#0f766e',theme:'auto',bg:'dots',d:'comfortable',r:12,gap:12,cols:2,side:true,bar:'top',dock:true,dpos:'bottom',dsz:44,dhide:false,dlbl:false,dfade:true,doff:.5,bmode:'pin'};
 let cfg=Object.assign({},DEF,ls.get('shell-cfg',{}));if(!ls.get('shell-m3',0)){cfg.dlbl=false;ls.set('shell-m3',1)}
 let apps=ls.get('shell-apps',ls.get('shell-custom',[]));
 let ws=ls.get('shell-ws',[{id:'w1',name:'Workspace 1',panels:[]}]);
@@ -207,13 +234,13 @@ function seg(el,opts,key,fn){el.innerHTML='';opts.forEach(([v,l])=>{const b=docu
 function apply(){
   ls.set('shell-cfg',cfg);
   R.style.setProperty('--accent',cfg.accent);R.style.setProperty('--r',cfg.r+'px');R.style.setProperty('--gap',cfg.gap+'px');
-  cfg.theme==='auto'?R.removeAttribute('data-theme'):R.dataset.theme=cfg.theme;R.dataset.bg=cfg.bg;R.dataset.d=cfg.d;R.dataset.bar=cfg.bar;R.dataset.dock=cfg.dock&&!cfg.dhide?cfg.dpos:'off';R.dataset.lbl=cfg.dlbl?1:0;R.style.setProperty('--dz',cfg.dsz+'px');$('dv').textContent=cfg.dsz;$('dd').value=cfg.dsz;
+  cfg.theme==='auto'?R.removeAttribute('data-theme'):R.dataset.theme=cfg.theme;R.dataset.bg=cfg.bg;R.dataset.d=cfg.d;R.dataset.bar=cfg.bar;R.dataset.dock=cfg.dock&&!cfg.dhide?cfg.dpos:'off';R.dataset.lbl=cfg.dlbl?1:0;R.dataset.bmode=cfg.bmode;$('bar').classList.remove('show');$('pin').textContent={pin:'📌 Pinned',auto:'⇅ Auto-hide',hide:'▭ Hidden'}[cfg.bmode];R.style.setProperty('--dz',cfg.dsz+'px');$('dv').textContent=cfg.dsz;$('dd').value=cfg.dsz;
   $('grid').style.setProperty('--cols',cfg.cols);$('side').classList.toggle('hide',!cfg.side);
   seg($('cs'),[1,2,3,4].map(n=>[n,n]),'cols',layout);
   seg($('s-theme'),[['auto','Auto'],['light','Light'],['dark','Dark']],'theme');
   seg($('s-bg'),[['plain','Plain'],['dots','Dots'],['glow','Glow']],'bg');
   seg($('s-d'),[['comfortable','Comfortable'],['compact','Compact']],'d');
-  seg($('s-bar'),[['top','Top'],['bottom','Bottom']],'bar');seg($('s-dock'),[[true,'On'],[false,'Off']],'dock');seg($('s-dpos'),[['bottom','Bottom'],['left','Left'],['right','Right']],'dpos');seg($('s-dlbl'),[[true,'On'],[false,'Off']],'dlbl');renderDock();
+  seg($('s-bar'),[['top','Top'],['bottom','Bottom']],'bar');seg($('s-bmode'),[['pin','Pinned'],['auto','Auto-hide'],['hide','Hidden']],'bmode');seg($('s-dock'),[[true,'On'],[false,'Off']],'dock');seg($('s-dpos'),[['bottom','Bottom'],['left','Left'],['right','Right']],'dpos');seg($('s-dlbl'),[[true,'On'],[false,'Off']],'dlbl');seg($('s-dfade'),[[true,'On'],[false,'Off']],'dfade');renderDock();
   $('sw').innerHTML='';COLORS.forEach(c=>{const i=document.createElement('i');i.style.background=c;if(c===cfg.accent)i.className='on';i.onclick=()=>{cfg.accent=c;apply()};$('sw').appendChild(i)});
   const ci=document.createElement('input');ci.type='color';ci.value=cfg.accent;ci.oninput=()=>{cfg.accent=ci.value;ls.set('shell-cfg',cfg);R.style.setProperty('--accent',ci.value)};$('sw').appendChild(ci);
   $('rr').value=cfg.r;$('rv').textContent=cfg.r;$('gg').value=cfg.gap;$('gv').textContent=cfg.gap;
@@ -282,47 +309,72 @@ function openMenu(p,btn){
   const row=(l,key,opts)=>'<div class="m"><span>'+l+'</span>'+opts.map(([v,t])=>'<button data-k="'+key+'" data-v="'+v+'" class="'+(((key==='w'?(c.w||0):c[key])===v)?'on':'')+'">'+t+'</button>').join('')+'</div>';
   M.innerHTML=row('Width','w',[[0,'Auto'],[3,'¼'],[4,'⅓'],[6,'½'],[8,'⅔'],[9,'¾'],[12,'Full']])+row('Height','h',[[260,'S'],[380,'M'],[520,'L'],[720,'XL'],[-1,'Fit']])+
    '<div class="m"><span>Colour</span><div class="sw" style="gap:5px">'+['',...COLORS].map(x=>'<i data-k="color" data-v="'+x+'" style="background:'+(x||'var(--accent)')+';width:16px;height:16px"></i>').join('')+'</div></div>'+
-   '<button class="it" data-x="ren">✎ Rename</button><button class="it" data-x="col">'+(c.col?'▾ Expand':'▴ Collapse')+'</button><button class="it" data-x="dup">⧉ Duplicate</button><button class="it" data-x="rm" style="color:#dc2626">✕ Remove</button>';
-  M.style.display='block';M.style.left=Math.max(8,Math.min(r.left-170,innerWidth-312))+'px';M.style.top=(r.bottom+4)+'px';
+   '<button class="it" data-x="ren">✎ Rename</button><button class="it" data-x="col">'+(c.col?'▾ Expand':'▴ Collapse')+'</button><button class="it" data-x="dup">⧉ Duplicate</button><button class="it" data-x="rm" style="color:#dc2626">✕ Remove</button><button class="it ok" data-x="ok">✓ Done</button>';
+  showMenu(r.left-170,r.bottom+4);
   M.onclick=e=>{e.stopPropagation();const t=e.target.closest('[data-k],[data-x]');if(!t)return;
     if(t.dataset.k){let v=t.dataset.v;c[t.dataset.k]=t.dataset.k==='color'?v:+v;saveWs();layout();openMenu(p,btn);return}
-    const x=t.dataset.x;M.style.display='none';
+    const x=t.dataset.x;hideMenu();
     if(x==='ren'){const n=prompt('Panel title',c.title||p.a.name);if(n!==null){c.title=n.trim();saveWs();layout()}}
     if(x==='col'){c.col=!c.col;saveWs();layout()}
     if(x==='dup'){addConf(Object.assign({},c))}
     if(x==='rm'){if(W().locked){toast('This workspace is locked — unlock it to remove panels');return}p.el.remove();panels=panels.filter(v=>v!==p);W().panels=panels.filter(x=>x.wid===act).map(x=>x.conf);saveWs();order()}};
 }
-addEventListener('click',()=>M.style.display='none');
+addEventListener('click',()=>{if(M.style.display==='block')hideMenu()});addEventListener('keydown',e=>{if(e.key==='Escape')hideMenu()});addEventListener('blur',hideMenu);
 function switchWs(id){if(id===act||!ws.find(w=>w.id===id))return;act=id;saveWs();renderTabs();mount()}
 function newWs(){const n=prompt('Name your new workspace','Workspace '+(ws.length+1));if(n===null)return;const id='w'+Date.now();ws.push({id,name:n.trim()||'Workspace '+(ws.length+1),color:COLORS[ws.length%COLORS.length],panels:[]});act=id;saveWs();renderTabs();mount()}
 function editWs(w){const n=prompt('Workspace name',w.name);if(n===null)return;w.name=n.trim()||w.name;saveWs();renderTabs();renderDock()}
 function renderDock(){
   const d=$('dock');d.className=cfg.dock?'on'+(cfg.dlbl&&!cfg.dhide?' lbl':'')+(cfg.dhide?' hid':''):'';d.dataset.pos=cfg.dpos;d.innerHTML='';
   if(!cfg.dock){d.style.bottom='';return}
-  d.style.bottom=cfg.dpos==='bottom'?((cfg.bar==='bottom'?document.querySelector('.top').offsetHeight+$('tabs').offsetHeight:0)+(cfg.dhide?0:14))+'px':'';
+  d.style.bottom=cfg.dpos==='bottom'?((cfg.bar==='bottom'&&cfg.bmode==='pin'?$('bar').offsetHeight:0)+(cfg.dhide?0:14))+'px':'';
+  const gr=document.createElement('div');gr.className='dg';gr.title='Drag to move the dock';gr.textContent='⠿';gr.onpointerdown=dragDock;d.appendChild(gr);
   const mk=(txt,title,fn,on,badge,lbl)=>{const b=document.createElement('button');b.className='dk'+(on?' on':'')+(lbl?'':' nl');b.innerHTML='<span class="ic"></span><span class="lb"></span>';b.firstChild.textContent=txt;b.lastChild.textContent=lbl||'';b.title=title;b.onclick=fn;if(badge){const s=document.createElement('span');s.className='b';s.textContent=badge;b.appendChild(s)}d.appendChild(b);return b};
   ws.forEach((w,i)=>{const b=mk(wsInit(w),w.name+' (Alt+'+(i+1)+') · right-click to rename',()=>switchWs(w.id),w.id===act,w.panels.length||'',w.name);b.style.setProperty('--wc',w.color||COLORS[i%COLORS.length]);if(w.locked){const s=document.createElement('span');s.className='b';s.textContent='🔒';s.style.cssText='top:auto;bottom:-5px;background:var(--surface);font-size:9px';b.appendChild(s)}b.oncontextmenu=e=>{e.preventDefault();openWsMenu(w,e.clientX,e.clientY)}});
   d.appendChild(document.createElement('hr'));
   mk('＋','New workspace',newWs);mk('▤','Shared data',()=>{renderInsp();dr('d-data')});mk('⚙','Customize',()=>dr('d-set'));
   const g={bottom:['⌄','⌃'],left:['‹','›'],right:['›','‹']}[cfg.dpos];
   if(cfg.dhide)d.innerHTML='';
-  const h=document.createElement('button');h.className='dh';if(cfg.dhide){const aw=ws.find(w=>w.id===act),ac=aw.color||COLORS[ws.indexOf(aw)%COLORS.length];h.innerHTML='<span style="font-weight:800;color:'+ac+'">'+wsInit(aw)+'</span><span style="opacity:.6">'+g[1]+'</span>';h.style.background='color-mix(in srgb,'+ac+' 20%,var(--surface))'}else h.textContent=g[0];h.title=(cfg.dhide?'Show':'Hide')+' dock (Alt+D)';h.onclick=toggleDock;d.appendChild(h);
+  const h=document.createElement('button');h.className='dh';if(cfg.dhide){const aw=ws.find(w=>w.id===act),ac=aw.color||COLORS[ws.indexOf(aw)%COLORS.length];h.innerHTML='<span style="font-weight:800;color:'+ac+'">'+wsInit(aw)+'</span><span style="opacity:.6">'+g[1]+'</span>';h.style.background='color-mix(in srgb,'+ac+' 20%,var(--surface))'}else h.textContent=g[0];h.title=(cfg.dhide?'Show':'Hide')+' dock (Alt+D)';h.onclick=cfg.dhide?null:toggleDock;if(cfg.dhide){h.onpointerdown=dragDock;h.style.touchAction='none';h.style.cursor='grab';h.title='Click to show · drag to move'}d.appendChild(h);positionDock();wakeDock();
 }
 function toggleDock(){if(!cfg.dock){cfg.dock=true;cfg.dhide=false}else cfg.dhide=!cfg.dhide;apply()}
 function delWs(w){if(w.locked){toast('“'+w.name+'” is locked — unlock it first');return}if(ws.length<2){toast('Keep at least one workspace');return}if(!confirm('Delete “'+w.name+'” and its panels?'))return;panels.filter(p=>p.wid===w.id).forEach(p=>p.el.remove());panels=panels.filter(p=>p.wid!==w.id);built.delete(w.id);ws=ws.filter(v=>v!==w);if(act===w.id)act=ws[0].id;saveWs();renderTabs();mount()}
 function openWsMenu(w,x,y){
   const i=ws.indexOf(w);
-  M.innerHTML='<div class="m" style="align-items:flex-start"><span>Icon</span><div style="display:flex;flex-wrap:wrap;gap:2px;flex:1">'+'<b data-ic="" title="Use name initials" style="cursor:pointer;font-size:13px;padding:4px 6px;border-radius:6px;'+(!w.icon?'background:var(--s2);outline:1px solid var(--accent)':'')+'">Aa</b>'+ICONS.map(ic=>'<b data-ic="'+ic+'" style="cursor:pointer;font-size:17px;padding:2px 4px;border-radius:6px;font-weight:400;'+(w.icon===ic?'background:var(--s2);outline:1px solid var(--accent)':'')+'">'+ic+'</b>').join('')+'</div></div><div class="m"><span>Colour</span><div class="sw" style="gap:5px">'+COLORS.map(c=>'<i data-c="'+c+'" style="background:'+c+';width:16px;height:16px"></i>').join('')+'</div></div><button class="it" data-x="ren">✎ Rename / icon</button><button class="it" data-x="l">◀ Move earlier</button><button class="it" data-x="r">▶ Move later</button><button class="it" data-x="lock">'+(w.locked?'🔓 Unlock workspace':'🔒 Lock workspace')+'</button><button class="it" data-x="rm" style="color:'+(w.locked?'#999':'#dc2626')+'">✕ Delete workspace'+(w.locked?' (locked)':'')+'</button>';
-  M.style.display='block';M.style.left=Math.max(8,Math.min(x,innerWidth-312))+'px';M.style.top=Math.max(8,Math.min(y,innerHeight-230))+'px';
+  M.innerHTML='<div class="m" style="align-items:flex-start"><span>Icon</span><div style="display:flex;flex-wrap:wrap;gap:2px;flex:1">'+'<b data-ic="" title="Use name initials" style="cursor:pointer;font-size:13px;padding:4px 6px;border-radius:6px;'+(!w.icon?'background:var(--s2);outline:1px solid var(--accent)':'')+'">Aa</b>'+ICONS.map(ic=>'<b data-ic="'+ic+'" style="cursor:pointer;font-size:17px;padding:2px 4px;border-radius:6px;font-weight:400;'+(w.icon===ic?'background:var(--s2);outline:1px solid var(--accent)':'')+'">'+ic+'</b>').join('')+'</div></div><div class="m"><span>Colour</span><div class="sw" style="gap:5px">'+COLORS.map(c=>'<i data-c="'+c+'" style="background:'+c+';width:16px;height:16px"></i>').join('')+'</div></div><button class="it" data-x="ren">✎ Rename / icon</button><button class="it" data-x="l">◀ Move earlier</button><button class="it" data-x="r">▶ Move later</button><button class="it" data-x="lock">'+(w.locked?'🔓 Unlock workspace':'🔒 Lock workspace')+'</button><button class="it" data-x="rm" style="color:'+(w.locked?'#999':'#dc2626')+'">✕ Delete workspace'+(w.locked?' (locked)':'')+'</button><button class="it ok" data-x="ok">✓ Done</button>';
+  showMenu(x,y);
   M.onclick=e=>{e.stopPropagation();const t=e.target.closest('[data-c],[data-x],[data-ic]');if(!t)return;
     if(t.dataset.ic!==undefined){w.icon=t.dataset.ic;saveWs();renderTabs();renderDock();M.style.display='none';return}
     if(t.dataset.c){w.color=t.dataset.c;saveWs();renderTabs();renderDock();return}
-    M.style.display='none';const k=t.dataset.x;
+    hideMenu();const k=t.dataset.x;
     if(k==='ren')editWs(w);
     if(k==='lock'){w.locked=!w.locked;saveWs();renderTabs();renderDock()}
     if(k==='rm')delWs(w);
     if(k==='l'||k==='r'){const j=i+(k==='l'?-1:1);if(j>=0&&j<ws.length){ws.splice(i,1);ws.splice(j,0,w);saveWs();renderTabs();renderDock()}}};
 }
+function positionDock(){const d=$('dock');if(!cfg.dock)return;const W=d.offsetWidth,H=d.offsetHeight,f=Math.min(1,Math.max(0,cfg.doff==null?.5:cfg.doff));
+  d.style.transform='none';d.style.left=d.style.right=d.style.top='';
+  if(cfg.dpos==='bottom')d.style.left=Math.round(Math.max(0,innerWidth-W)*f)+'px';else d.style.top=Math.round(Math.max(0,innerHeight-H)*f)+'px'}
+let dockT;
+function wakeDock(){const d=$('dock');d.classList.remove('idle');clearTimeout(dockT);if(cfg.dfade&&cfg.dock)dockT=setTimeout(()=>{if(!d.matches(':hover')&&!d.classList.contains('drag'))d.classList.add('idle')},3500)}
+function dragDock(e){e.preventDefault();const d=$('dock'),g=e.currentTarget;g.setPointerCapture(e.pointerId);d.classList.remove('idle');const sx=e.clientX,sy=e.clientY;let moved=false;
+  let edge=cfg.dpos,cx=e.clientX,cy=e.clientY;
+  const mv=ev=>{cx=ev.clientX;cy=ev.clientY;if(!moved){if(Math.hypot(cx-sx,cy-sy)<5)return;moved=true;d.classList.add('drag')}const dl=cx,dr=innerWidth-cx,db=innerHeight-cy,m=Math.min(dl,dr,db);edge=m===db?'bottom':(m===dl?'left':'right');
+    d.dataset.pos=edge;const W=d.offsetWidth,H=d.offsetHeight;d.style.transform='none';d.style.right='auto';d.style.bottom='auto';
+    d.style.left=Math.max(4,Math.min(innerWidth-W-4,cx-W/2))+'px';d.style.top=Math.max(4,Math.min(innerHeight-H-4,cy-H/2))+'px'};
+  const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);d.classList.remove('drag');if(!moved){if(cfg.dhide)toggleDock();return}
+    const W=d.offsetWidth,H=d.offsetHeight;cfg.dpos=edge;
+    cfg.doff=edge==='bottom'?Math.max(0,Math.min(1,(cx-W/2)/Math.max(1,innerWidth-W))):Math.max(0,Math.min(1,(cy-H/2)/Math.max(1,innerHeight-H)));apply()};
+  g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)}
+function showMenu(x,y){M.style.display='block';$('mback').style.display='block';const w=M.offsetWidth,h=M.offsetHeight;M.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';M.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px'}
+function hideMenu(){M.style.display='none';$('mback').style.display='none'}
+let barT;
+function showBar(){$('bar').classList.add('show');clearTimeout(barT)}
+function hideBarSoon(ms){clearTimeout(barT);barT=setTimeout(()=>{if(cfg.bmode!=='pin'&&!$('bar').matches(':hover'))$('bar').classList.remove('show')},ms||900)}
+function toggleFocus(){if(window._fs){Object.assign(cfg,window._fs);window._fs=null;toast('Focus mode off')}else{window._fs={bmode:cfg.bmode,side:cfg.side,dhide:cfg.dhide};cfg.bmode='hide';cfg.side=false;cfg.dhide=true;toast('Focus mode on — press Alt+F to exit')}apply()}
+function dragBar(e){e.preventDefault();const g=e.currentTarget,z=$('bz'),sy=e.clientY;g.setPointerCapture(e.pointerId);let moved=false,pos=cfg.bar;
+  const mv=ev=>{if(!moved&&Math.abs(ev.clientY-sy)<6)return;moved=true;pos=ev.clientY>innerHeight/2?'bottom':'top';z.style.display='block';z.style.top=pos==='top'?'0':'auto';z.style.bottom=pos==='bottom'?'0':'auto'};
+  const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);z.style.display='none';if(moved){cfg.bar=pos;apply()}};
+  g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)}
 function wsInit(w){if(w.icon)return w.icon;const p=w.name.trim().split(/\s+/);return (p.length>1?p[0][0]+p[1][0]:p[0].slice(0,2)).toUpperCase()}
 function broadcast(){panels.forEach(p=>p.f.contentWindow&&p.f.contentWindow.postMessage({shellState:state},'*'))}
 function renderInsp(){
@@ -372,11 +424,19 @@ addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('drop').style.display='none
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dc=0;$('drop').style.display='none';if(e.dataTransfer.files.length)importFiles(e.dataTransfer.files)});
 addEventListener('keydown',e=>{if(!e.altKey||e.ctrlKey||e.metaKey)return;const i=ws.findIndex(w=>w.id===act);let t=null;
-  if(e.code==='KeyD'){e.preventDefault();toggleDock();return}if(/^Digit[1-9]$/.test(e.code))t=ws[+e.code.slice(5)-1];
+  if(e.code==='KeyB'){e.preventDefault();cfg.bmode=cfg.bmode==='pin'?'hide':'pin';apply();return}if(e.code==='KeyF'){e.preventDefault();toggleFocus();return}if(e.code==='KeyD'){e.preventDefault();toggleDock();return}if(/^Digit[1-9]$/.test(e.code))t=ws[+e.code.slice(5)-1];
   else if(e.key==='ArrowRight')t=ws[(i+1)%ws.length];else if(e.key==='ArrowLeft')t=ws[(i-1+ws.length)%ws.length];
   if(t){e.preventDefault();switchWs(t.id)}});
 addEventListener('resize',renderDock);
 $('dd').oninput=e=>{cfg.dsz=+e.target.value;apply()};
+['pointerenter','pointerleave','pointerdown','pointermove','focusin','touchstart'].forEach(ev=>$('dock').addEventListener(ev,wakeDock,{passive:true}));
+$('logo').onpointerdown=dragBar;
+$('pin').onclick=()=>{cfg.bmode={pin:'auto',auto:'hide',hide:'pin'}[cfg.bmode];apply()};
+$('fz').onclick=toggleFocus;
+$('bh').onclick=()=>{showBar();hideBarSoon(4000)};
+$('bs').onpointerenter=()=>{showBar();hideBarSoon(2500)};
+$('bar').addEventListener('pointerenter',()=>clearTimeout(barT));
+$('bar').addEventListener('pointerleave',()=>{if(cfg.bmode!=='pin')hideBarSoon(900)});
 apply();renderLib();renderTabs();renderInsp();mount();
 </script>
 </body>
