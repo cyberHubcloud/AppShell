@@ -142,17 +142,24 @@ dialog textarea{width:100%;height:250px;font-family:ui-monospace,Menlo,monospace
 #dock[data-pos="left"].hid .dh,#dock[data-pos="right"].hid .dh{flex-direction:column;padding:14px 9px}
 #dock[data-pos="left"].hid .dh{border-radius:0 12px 12px 0;border-left:0}
 #dock[data-pos="right"].hid .dh{border-radius:12px 0 0 12px;border-right:0}
-:root[data-lbl="1"][data-dock="left"] main{padding-left:200px}
-:root[data-lbl="1"][data-dock="right"] main{padding-right:200px}
 .tab::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--wc,var(--accent));flex:none}
 .dk .b{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;border-radius:8px;background:var(--text);color:var(--bg);font-size:10px;display:grid;place-items:center;padding:0 4px;font-weight:600}
 #dock hr{border:0;background:var(--line);align-self:stretch;width:1px;margin:2px}
 #dock[data-pos="left"] hr,#dock[data-pos="right"] hr{width:auto;height:1px}
-:root[data-dock="bottom"] main{padding-bottom:calc(var(--dz,44px) + 48px)}
-:root[data-dock="left"] main{padding-left:calc(var(--dz,44px) + 40px)}
-:root[data-dock="right"] main{padding-right:calc(var(--dz,44px) + 40px)}
+/* Float dock over content without pushing the running app aside */
+:root[data-dock="bottom"] main{padding-bottom:16px}
+:root[data-dock="left"] main,:root[data-lbl="1"][data-dock="left"] main{padding-left:var(--gap)}
+:root[data-dock="right"] main,:root[data-lbl="1"][data-dock="right"] main{padding-right:var(--gap)}
 .badge-ok{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}
-@media (max-width:760px){.wrap{flex-direction:column}aside{width:100%;max-height:34vh;border-right:0;border-bottom:1px solid var(--line)}#grid{--cols:1!important}.panel{grid-column:1/-1!important}.rr{display:none}#menu{left:8px!important;right:8px;width:auto;max-width:none;top:auto!important;bottom:8px}#wn{width:130px}}
+@media (max-width:760px){
+  .wrap{flex-direction:column}
+  aside{width:100%;max-height:26vh;border-right:0;border-bottom:1px solid var(--line)}
+  #grid{--cols:1!important}
+  .panel{grid-column:1/-1!important;height:var(--h,72dvh);min-height:360px}
+  .rr{display:none}
+  #menu{left:8px!important;right:8px;width:auto;max-width:none;top:auto!important;bottom:8px}
+  #wn{width:130px}
+}
 </style>
 </head>
 <body>
@@ -237,8 +244,6 @@ const $=id=>document.getElementById(id),R=document.documentElement;
 
 // ============================================================================
 // MULTI-LAYER PERSISTENT STORAGE ENGINE (IndexedDB + localStorage + window.name)
-// Prevents resets in Android WebView APKs when localStorage quota is exceeded
-// or when sandboxed iframes write to localStorage/sessionStorage.
 // ============================================================================
 const DB_NAME='AppShellDB_v2';
 const DB_STORE='kv';
@@ -299,12 +304,10 @@ async function idbSet(key,val){
   });
 }
 
-// Request OS-level persistent storage so Android WebView won't evict IndexedDB under pressure
 if(navigator.storage&&navigator.storage.persist){
   navigator.storage.persist().catch(()=>{});
 }
 
-// Synchronous localStorage + window.name fallback mirror
 const ls={
   get(k,d){
     try{
@@ -337,9 +340,6 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');cle
 
 // ============================================================================
 // SANDBOXED IFRAME VIRTUAL STORAGE + SHELL BRIDGE
-// Intercepts localStorage & sessionStorage inside every sandboxed HTML app
-// synchronously before any script executes, pre-populates saved data, and
-// relays every change back to the parent shell's IndexedDB.
 // ============================================================================
 function buildBridgeScript(appId,savedLocal,savedSession){
   const payload=JSON.stringify({
@@ -351,7 +351,6 @@ function buildBridgeScript(appId,savedLocal,savedSession){
   return `<script>
 (function(){
   var INIT=${payload};
-  // Also allow instant synchronous recovery from iframe window.name if reloaded in-session
   try{
     if(window.name&&window.name.indexOf('__APP_STORE__:')===0){
       var parsed=JSON.parse(window.name.slice(14));
@@ -466,7 +465,6 @@ function buildBridgeScript(appId,savedLocal,savedSession){
     Object.defineProperty(window,'sessionStorage',{value:vSession,configurable:true,writable:true});
   }catch(e){}
 
-  // Also patch Storage.prototype in case an app holds a direct reference or calls Storage.prototype methods
   try{
     var origGet=Storage.prototype.getItem;
     var origSet=Storage.prototype.setItem;
@@ -500,7 +498,6 @@ function buildBridgeScript(appId,savedLocal,savedSession){
     };
   }catch(e){}
 
-  // Flush any pending changes on visibilitychange / pagehide / beforeunload
   function flushNow(){
     syncToParent('local');
     syncToParent('session');
@@ -511,7 +508,6 @@ function buildBridgeScript(appId,savedLocal,savedSession){
     if(document.visibilityState==='hidden')flushNow();
   });
 
-  // Standard App Shell cross-panel state bridge
   window.shell={
     state:{},
     _l:[],
@@ -553,7 +549,6 @@ let ws=ls.get('shell-ws',[{id:'w1',name:'Workspace 1',panels:[]}]);
 let act=ls.get('shell-act',ws[0]?.id||'w1');
 if(!ws.find(w=>w.id===act))act=ws[0].id;
 let state=ls.get('shell-state',{});
-// appStorage holds saved localStorage/sessionStorage per appId: { [appId]: { local: {...}, session: {...} } }
 let appStorage=ls.get('shell-app-storage',ls.get('shell-inner',{}));
 let log=[],panels=[],editing=null;
 
@@ -667,7 +662,13 @@ function renderLib(){
   list.forEach(a=>{
     const d=document.createElement('div');d.className='mod';d.innerHTML='<b></b>';d.firstChild.textContent=a.name;d.firstChild.title=a.name;
     const mk=(t,ti,f,c)=>{const b=document.createElement('button');b.textContent=t;b.title=ti;b.className=c||'i';b.onclick=f;d.appendChild(b)};
-    mk('+ Add','Add to workspace',()=>addConf({app:a.id}),'p');
+    mk('+ Add','Add to workspace',()=>{
+      addConf({app:a.id});
+      if(window.innerWidth<=760&&cfg.side){
+        cfg.side=false;
+        apply();
+      }
+    },'p');
     mk('✎','Edit',()=>openDlg(a));
     mk('🗑','Delete',()=>{
       if(confirm('Delete “'+a.name+'”?')){
@@ -973,7 +974,6 @@ function renderInsp(){
 addEventListener('message',e=>{
   if(!e.data)return;
 
-  // 1. Handle per-app transparent localStorage / sessionStorage persistence
   if(e.data.shellStorage&&e.data.appId){
     const p=panels.find(x=>x.f.contentWindow===e.source);
     const appId=p?p.a.id:e.data.appId;
@@ -981,7 +981,6 @@ addEventListener('message',e=>{
     if(e.data.area==='local'||e.data.area==='session'){
       appStorage[appId][e.data.area]=Object.assign({},e.data.data||{});
       saveAppStorage();
-      // Sync across any duplicate panels running the same app
       panels.forEach(other=>{
         if(other!==p&&other.a.id===appId&&other.f.contentWindow){
           other.f.contentWindow.postMessage({
@@ -997,7 +996,6 @@ addEventListener('message',e=>{
     return;
   }
 
-  // 2. Handle explicit shell.publish(key, value) shared state bridge
   if(e.data.shell){
     const p=panels.find(x=>x.f.contentWindow===e.source);if(!p)return;
     state=Object.assign({},state,{[e.data.k]:e.data.v});
@@ -1096,18 +1094,14 @@ $('bar').addEventListener('pointerleave',()=>{if(cfg.bmode!=='pin')hideBarSoon(1
 $('bar').addEventListener('focusin',()=>clearTimeout(barT));
 $('bar').addEventListener('focusout',()=>{if(cfg.bmode!=='pin')hideBarSoon(1200)});
 
-// Flush all state when APK is backgrounded, closed, or paused
 window.addEventListener('pagehide',flushAllStorage);
 window.addEventListener('beforeunload',flushAllStorage);
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden')flushAllStorage();
 });
 
-// Initial synchronous boot
 apply();renderLib();renderTabs();renderInsp();mount();
 
-// Asynchronous IndexedDB hydration on boot: restores large apps, settings, workspaces & inner app storage
-// even if Android WebView cleared localStorage on APK restart.
 (async function hydrateFromIndexedDB(){
   await openShellDB();
   const [dbCfg,dbApps,dbWs,dbAct,dbState,dbAppStorage,dbLegacyInner,dbName]=await Promise.all([
