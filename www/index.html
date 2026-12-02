@@ -154,9 +154,12 @@ dialog textarea{width:100%;height:250px;font-family:ui-monospace,Menlo,monospace
 @media (max-width:760px){
   .wrap{flex-direction:column}
   aside{width:100%;max-height:26vh;border-right:0;border-bottom:1px solid var(--line)}
-  #grid{--cols:1!important}
-  .panel{grid-column:1/-1!important;height:var(--h,72dvh);min-height:360px}
-  .rr{display:none}
+  main{display:flex;flex-direction:column}
+  #grid{--cols:1!important;flex:1;display:flex;flex-direction:column}
+  .panel{width:100%;height:var(--h,78dvh);min-height:360px;flex:none}
+  :root[data-mheight="auto"] .panel:only-child{flex:1;height:auto!important;min-height:0}
+  :root[data-mheight="fit"] .panel{height:calc(100dvh - 140px);max-height:100%}
+  .rr,.rb{display:none}
   #menu{left:8px!important;right:8px;width:auto;max-width:none;top:auto!important;bottom:8px}
   #wn{width:130px}
 }
@@ -212,6 +215,7 @@ dialog textarea{width:100%;height:250px;font-family:ui-monospace,Menlo,monospace
     <div class="row"><div class="lbl">Accent colour</div><div class="sw" id="sw"></div></div>
     <div class="row"><div class="lbl">Theme</div><div class="seg" id="s-theme"></div></div>
     <div class="row"><div class="lbl">Background</div><div class="seg" id="s-bg"></div></div>
+    <div class="row"><div class="lbl">Mobile panel height</div><div class="seg" id="s-mheight"></div></div>
     <div class="row"><div class="lbl">Control bar position</div><div class="seg" id="s-bar"></div></div>
     <div class="row"><div class="lbl">Control bar visibility</div><div class="seg" id="s-bmode"></div></div>
     <div class="row"><div class="lbl">Dock (workspace switcher)</div><div class="seg" id="s-dock"></div></div>
@@ -532,7 +536,7 @@ function buildBridgeScript(appId,savedLocal,savedSession){
 
 const COLORS=['#0f766e','#2563eb','#7c3aed','#db2777','#dc2626','#ea580c','#ca8a04','#475569'];
 const ICONS=['📁','📊','🧩','📝','🗂️','⚡','🎯','🧪','🏠','🛠️','📈','⭐'];
-const DEF={accent:'#0f766e',theme:'auto',bg:'dots',d:'comfortable',r:12,gap:12,cols:2,side:true,bar:'top',dock:true,dpos:'bottom',dsz:44,dhide:false,dlbl:false,dfade:true,doff:.5,bmode:'pin',focus:false};
+const DEF={accent:'#0f766e',theme:'auto',bg:'dots',mheight:'auto',d:'comfortable',r:12,gap:12,cols:2,side:true,bar:'top',dock:true,dpos:'bottom',dsz:44,dhide:false,dlbl:false,dfade:true,doff:.5,bmode:'pin',focus:false};
 
 function cleanCfg(raw){
   const merged=Object.assign({},DEF,raw||{});
@@ -634,11 +638,12 @@ function seg(el,opts,key,fn){el.innerHTML='';opts.forEach(([v,l])=>{const b=docu
 function apply(){
   persistCfg();
   R.style.setProperty('--accent',cfg.accent);R.style.setProperty('--r',cfg.r+'px');R.style.setProperty('--gap',cfg.gap+'px');
-  cfg.theme==='auto'?R.removeAttribute('data-theme'):R.dataset.theme=cfg.theme;R.dataset.bg=cfg.bg;R.dataset.d=cfg.d;R.dataset.bar=cfg.bar;R.dataset.dock=cfg.dock&&!cfg.dhide?cfg.dpos:'off';R.dataset.lbl=cfg.dlbl?1:0;R.dataset.bmode=cfg.bmode;$('bar').classList.remove('show');$('pin').textContent={pin:'📌 Pinned',auto:'⇅ Auto-hide',hide:'▭ Hidden'}[cfg.bmode];$('fz').classList.toggle('on',!!window._fs);R.style.setProperty('--dz',cfg.dsz+'px');$('dv').textContent=cfg.dsz;$('dd').value=cfg.dsz;
+  cfg.theme==='auto'?R.removeAttribute('data-theme'):R.dataset.theme=cfg.theme;R.dataset.bg=cfg.bg;R.dataset.mheight=cfg.mheight||'auto';R.dataset.d=cfg.d;R.dataset.bar=cfg.bar;R.dataset.dock=cfg.dock&&!cfg.dhide?cfg.dpos:'off';R.dataset.lbl=cfg.dlbl?1:0;R.dataset.bmode=cfg.bmode;$('bar').classList.remove('show');$('pin').textContent={pin:'📌 Pinned',auto:'⇅ Auto-hide',hide:'▭ Hidden'}[cfg.bmode];$('fz').classList.toggle('on',!!window._fs);R.style.setProperty('--dz',cfg.dsz+'px');$('dv').textContent=cfg.dsz;$('dd').value=cfg.dsz;
   $('grid').style.setProperty('--cols',cfg.cols);$('side').classList.toggle('hide',!cfg.side);
   seg($('cs'),[1,2,3,4].map(n=>[n,n]),'cols',layout);
   seg($('s-theme'),[['auto','Auto'],['light','Light'],['dark','Dark']],'theme');
   seg($('s-bg'),[['plain','Plain'],['dots','Dots'],['glow','Glow']],'bg');
+  seg($('s-mheight'),[['auto','Fill'],['fit','Fit'],['720','XL'],['520','L'],['380','M']],'mheight',layout);
   seg($('s-d'),[['comfortable','Comfortable'],['compact','Compact']],'d');
   seg($('s-bar'),[['top','Top'],['bottom','Bottom']],'bar');seg($('s-bmode'),[['pin','Pinned'],['auto','Auto-hide'],['hide','Hidden']],'bmode');seg($('s-dock'),[[true,'On'],[false,'Off']],'dock');seg($('s-dpos'),[['bottom','Bottom'],['left','Left'],['right','Right']],'dpos');seg($('s-dlbl'),[[true,'On'],[false,'Off']],'dlbl');seg($('s-dfade'),[[true,'On'],[false,'Off']],'dfade');renderDock();
   $('sw').innerHTML='';COLORS.forEach(c=>{const i=document.createElement('i');i.style.background=c;if(c===cfg.accent)i.className='on';i.onclick=()=>{cfg.accent=c;apply()};$('sw').appendChild(i)});
@@ -700,13 +705,21 @@ function resetAll(){panels.forEach(p=>p.el.remove());panels=[];built.clear();mou
 
 function layout(){
   const cols=Math.max(1,Number(cfg.cols)||2);
+  const isMobile=window.innerWidth<=760;
+  const activeCount=panels.filter(p=>p.wid===act&&p.el.style.display!=='none').length;
   panels.forEach(p=>{
     const customW=Number(p.conf.w);
     const spanCols=customW>0?Math.min(12,Math.max(1,customW)):(p.conf.span>1?Math.min(p.conf.span,cols)*(12/cols):Math.round(12/cols));
     p.el.style.gridColumn='span '+Math.round(spanCols);
     const hVal=Number(p.conf.h);
     if(!p.el.classList.contains('max')){
-      p.el.style.setProperty('--h',hVal<0?'calc(100dvh - 180px)':(hVal>0?hVal:380)+'px');
+      if(isMobile&&cfg.mheight==='auto'&&activeCount===1){
+        p.el.style.removeProperty('--h');
+      }else if(isMobile&&cfg.mheight&&cfg.mheight!=='auto'&&cfg.mheight!=='fit'){
+        p.el.style.setProperty('--h',Number(cfg.mheight)+'px');
+      }else{
+        p.el.style.setProperty('--h',hVal<0?'calc(100dvh - 180px)':(hVal>0?hVal:380)+'px');
+      }
     }
     p.el.classList.toggle('col',!!p.conf.col);
     if(p.conf.color)p.el.style.setProperty('--pc',p.conf.color);else p.el.style.removeProperty('--pc');
