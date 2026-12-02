@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="./manifest.json">
+<title>App Shell</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--accent:#0f766e;--a2:color-mix(in srgb,var(--accent) 65%,#fff);--r:12px;--gap:12px;--pad:10px;
+--bg:#eef0f3;--surface:#fff;--s2:#f5f6f8;--text:#16191d;--muted:#667085;--line:#e1e4ea;--shadow:0 1px 2px #0001,0 6px 18px #0000000c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1013;--surface:#171a1f;--s2:#1d2127;--text:#e8eaed;--muted:#8b93a1;--line:#2a2f37;--shadow:0 1px 2px #0006;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1013;--surface:#171a1f;--s2:#1d2127;--text:#e8eaed;--muted:#8b93a1;--line:#2a2f37;--shadow:0 1px 2px #0006;color-scheme:dark}
+:root[data-d="compact"]{--pad:5px}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+:root[data-bg="dots"] body{background:radial-gradient(var(--line) 1px,transparent 1px) 0 0/18px 18px,var(--bg)}
+:root[data-bg="glow"] body{background:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--accent) 22%,transparent),transparent),var(--bg)}
+button{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:calc(var(--r) - 4px);padding:5px 11px;cursor:pointer;transition:.12s}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.p{background:linear-gradient(135deg,var(--accent),var(--a2));color:#fff;border:0;font-weight:600}
+button.p:hover{color:#fff;filter:brightness(1.08)}
+button.i{padding:2px 7px;border:0;background:transparent;color:var(--muted)}
+button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.top{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--a2));display:grid;place-items:center;color:#fff;font-weight:700}
+#wn{font:600 15px inherit;font-family:inherit;color:var(--text);background:transparent;border:1px solid transparent;border-radius:8px;padding:3px 6px;width:190px}
+#wn:hover,#wn:focus{border-color:var(--line);outline:0}
+.grow{flex:1}
+.seg{display:flex;gap:2px;background:var(--s2);padding:2px;border-radius:calc(var(--r) - 2px);border:1px solid var(--line)}
+.seg button{border:0;background:transparent;padding:3px 10px}.seg button.on{background:var(--accent);color:#fff}
+.tabs{display:flex;gap:4px;padding:6px 14px 0;background:var(--surface);border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{padding:6px 12px;border:1px solid transparent;border-bottom:0;border-radius:9px 9px 0 0;color:var(--muted);cursor:pointer;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.tab.on{background:var(--bg);color:var(--text);border-color:var(--line);font-weight:600;position:relative;top:1px}
+.tab button{padding:0 4px;border:0;background:transparent;color:var(--muted)}
+.wrap{flex:1;display:flex;min-height:0}
+aside{width:250px;flex:none;background:var(--surface);border-right:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+aside.hide{display:none}
+input[type=search],.fld{width:100%;padding:7px 10px;border-radius:calc(var(--r) - 4px);border:1px solid var(--line);background:var(--s2);color:var(--text);font:inherit}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.mod{background:var(--s2);border:1px solid var(--line);border-radius:var(--r);padding:9px;display:flex;align-items:center;gap:6px}
+.mod b{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hint{color:var(--muted);font-size:12px;padding:14px 4px;text-align:center;border:1px dashed var(--line);border-radius:var(--r)}
+main{flex:1;min-width:0;overflow:auto;padding:var(--gap)}
+#grid{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:var(--gap);align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--pc,var(--accent));border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;height:var(--h,380px);min-width:0}
+.panel.col{height:auto}.panel.col iframe{display:none}
+.panel.over{outline:2px dashed var(--accent)}
+.panel.max{position:fixed;inset:12px;z-index:50;height:auto;grid-column:auto!important}
+.ph{display:flex;align-items:center;gap:4px;padding:var(--pad) 6px var(--pad) 12px;background:var(--s2);cursor:grab;user-select:none}
+.ph .dot{width:9px;height:9px;border-radius:50%;background:var(--pc,var(--accent))}
+.ph .n{font-weight:600;font-size:13px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:4px}
+iframe{border:0;width:100%;flex:1;background:var(--surface);color-scheme:light dark}
+.empty{grid-column:1/-1;color:var(--muted);text-align:center;padding:80px 10px;border:2px dashed var(--line);border-radius:calc(var(--r) + 4px)}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(370px,100vw);background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow);transform:translateX(105%);transition:.2s;z-index:60;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.drawer.open{transform:none}
+.drawer header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.drawer .body{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-direction:column;gap:6px}
+.sw{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.sw i{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+.sw i.on{box-shadow:0 0 0 2px var(--text)}
+.sw input{width:30px;height:26px;padding:0;border:0;background:none}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.kv{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;background:var(--s2)}
+.kv pre{margin:6px 0 0;max-height:110px;overflow:auto;font-size:11px;white-space:pre-wrap;word-break:break-all;color:var(--muted)}
+.log{font-size:12px;color:var(--muted)}.log b{color:var(--text)}
+#menu{position:fixed;z-index:80;width:224px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px #0004;padding:6px;display:none}
+#menu .m{display:flex;gap:4px;align-items:center;padding:4px 6px}
+#menu .m>span{width:50px;font-size:11px;color:var(--muted)}
+#menu .m button{padding:2px 8px;flex:1}
+#menu .it{display:block;width:100%;text-align:left;border:0;background:transparent;padding:6px 8px}
+#menu .it:hover{background:var(--s2)}
+dialog{border:1px solid var(--line);border-radius:calc(var(--r) + 2px);background:var(--surface);color:var(--text);width:min(620px,92vw);box-shadow:var(--shadow)}
+dialog::backdrop{background:#0008}
+dialog textarea{width:100%;height:250px;font-family:ui-monospace,Menlo,monospace;font-size:12px;margin:4px 0 10px;color:var(--text);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:8px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 14px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:99}
+#toast.show{opacity:1}
+#drop{position:fixed;inset:0;background:color-mix(in srgb,var(--accent) 80%,transparent);color:#fff;display:none;place-items:center;font-size:20px;z-index:90}
+@media (max-width:760px){.wrap{flex-direction:column}aside{width:100%;max-height:34vh;border-right:0;border-bottom:1px solid var(--line)}#grid{--cols:1!important}#wn{width:130px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="i" id="sb" title="Toggle sidebar">☰</button>
+  <div class="logo">▦</div><input id="wn" spellcheck="false" title="Rename your workspace">
+  <span class="grow"></span>
+  <div class="seg" id="cs" title="Columns"></div>
+  <button id="insp">⛁ Data <span id="cnt">0</span></button>
+  <button id="imp">⬆ Import HTML</button>
+  <button id="set">⚙ Customize</button>
+  <input type="file" id="file" accept=".html,.htm" multiple hidden>
+</div>
+<div class="tabs" id="tabs"></div>
+<div class="wrap">
+<aside id="side">
+  <input type="search" id="q" placeholder="Search apps…">
+  <div class="lbl">Your apps</div>
+  <div id="lib" style="display:flex;flex-direction:column;gap:8px"></div>
+  <button class="p" id="addBtn">+ Paste HTML as app</button>
+</aside>
+<main><div id="grid"></div></main>
+</div>
+
+<div class="drawer" id="d-data">
+  <header><b style="flex:1">Shared data</b><button id="dl">Download</button><button id="wipe">Reset</button><button class="i" data-close>✕</button></header>
+  <div class="body"><div id="kvs"></div><div class="lbl">Activity</div><div id="log" class="log"></div></div>
+</div>
+
+<div class="drawer" id="d-set">
+  <header><b style="flex:1">Customize</b><button class="i" data-close>✕</button></header>
+  <div class="body">
+    <div class="row"><div class="lbl">Accent colour</div><div class="sw" id="sw"></div></div>
+    <div class="row"><div class="lbl">Theme</div><div class="seg" id="s-theme"></div></div>
+    <div class="row"><div class="lbl">Background</div><div class="seg" id="s-bg"></div></div>
+    <div class="row"><div class="lbl">Panel density</div><div class="seg" id="s-d"></div></div>
+    <div class="row"><div class="lbl">Corner roundness · <span id="rv"></span>px</div><input type="range" id="rr" min="0" max="24"></div>
+    <div class="row"><div class="lbl">Gap between panels · <span id="gv"></span>px</div><input type="range" id="gg" min="0" max="32"></div>
+    <div class="row"><div class="lbl">Backup</div>
+      <button id="exp">Export setup (apps + layout)</button><button id="impc">Import setup</button><input type="file" id="cf" accept=".json" hidden>
+      <button id="reset">Reset appearance</button></div>
+  </div>
+</div>
+
+<div id="menu"></div>
+<dialog id="dlg">
+  <h3 style="margin-top:0" id="dt">New app</h3>
+  <input class="fld" id="nm" placeholder="App name" style="margin-bottom:8px">
+  <div class="log">Optional bridge: <code>shell.publish(key, value)</code> · <code>shell.on(state =&gt; …)</code></div>
+  <textarea id="code" spellcheck="false"></textarea>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button id="cancel">Cancel</button><button class="p" id="save">Save</button></div>
+</dialog>
+<div id="toast"></div><div id="drop">Drop .html files to add them as apps</div>
+
+<script>
+if ('serviceWorker' in navigator) {
+  addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persist().catch(() => {});
+}
+
+const $=id=>document.getElementById(id),R=document.documentElement;
+const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2400)}
+const BRIDGE='<script>window.shell={state:{},_l:[],get(k){return k?this.state[k]:this.state},publish(k,v){parent.postMessage({shell:1,k:k,v:v},"*")},on(f){this._l.push(f);f(this.state)}};addEventListener("message",function(e){if(e.data&&e.data.shellState){shell.state=e.data.shellState;shell._l.forEach(function(f){f(shell.state)})}});<\/script>';
+const COLORS=['#0f766e','#2563eb','#7c3aed','#db2777','#dc2626','#ea580c','#ca8a04','#475569'];
+const DEF={accent:'#0f766e',theme:'auto',bg:'dots',d:'comfortable',r:12,gap:12,cols:2,side:true};
+let cfg=Object.assign({},DEF,ls.get('shell-cfg',{}));
+let apps=ls.get('shell-apps',ls.get('shell-custom',[]));
+let ws=ls.get('shell-ws',[{id:'w1',name:'Workspace 1',panels:[]}]);
+let act=ls.get('shell-act',ws[0].id);if(!ws.find(w=>w.id===act))act=ws[0].id;
+let state=ls.get('shell-state',{}),log=[],panels=[],editing=null;
+const W=()=>ws.find(w=>w.id===act),app=id=>apps.find(a=>a.id===id);
+const saveWs=()=>{ls.set('shell-ws',ws);ls.set('shell-act',act)};
+const saveApps=()=>{if(!ls.set('shell-apps',apps))toast('Too large for browser storage; kept for this session only')};
+
+function seg(el,opts,key,fn){el.innerHTML='';opts.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.className=cfg[key]===v?'on':'';b.onclick=()=>{cfg[key]=v;apply();fn&&fn()};el.appendChild(b)})}
+function apply(){
+  ls.set('shell-cfg',cfg);
+  R.style.setProperty('--accent',cfg.accent);R.style.setProperty('--r',cfg.r+'px');R.style.setProperty('--gap',cfg.gap+'px');
+  cfg.theme==='auto'?R.removeAttribute('data-theme'):R.dataset.theme=cfg.theme;R.dataset.bg=cfg.bg;R.dataset.d=cfg.d;
+  $('grid').style.setProperty('--cols',cfg.cols);$('side').classList.toggle('hide',!cfg.side);
+  seg($('cs'),[1,2,3,4].map(n=>[n,n]),'cols',layout);
+  seg($('s-theme'),[['auto','Auto'],['light','Light'],['dark','Dark']],'theme');
+  seg($('s-bg'),[['plain','Plain'],['dots','Dots'],['glow','Glow']],'bg');
+  seg($('s-d'),[['comfortable','Comfortable'],['compact','Compact']],'d');
+  $('sw').innerHTML='';COLORS.forEach(c=>{const i=document.createElement('i');i.style.background=c;if(c===cfg.accent)i.className='on';i.onclick=()=>{cfg.accent=c;apply()};$('sw').appendChild(i)});
+  const ci=document.createElement('input');ci.type='color';ci.value=cfg.accent;ci.oninput=()=>{cfg.accent=ci.value;ls.set('shell-cfg',cfg);R.style.setProperty('--accent',ci.value)};$('sw').appendChild(ci);
+  $('rr').value=cfg.r;$('rv').textContent=cfg.r;$('gg').value=cfg.gap;$('gv').textContent=cfg.gap;
+}
+function inject(h){
+  if(/<head[^>]*>/i.test(h))return h.replace(/<head[^>]*>/i,x=>x+BRIDGE);
+  if(/<html[^>]*>/i.test(h))return h.replace(/<html[^>]*>/i,x=>x+BRIDGE);
+  return BRIDGE+h;
+}
+function renderLib(){
+  const q=$('q').value.toLowerCase(),L=$('lib');L.innerHTML='';
+  const list=apps.filter(a=>a.name.toLowerCase().includes(q));
+  if(!list.length){L.innerHTML='<div class="hint">'+(apps.length?'No match.':'No apps yet.<br>Import an .html file, drop one anywhere, or paste code.')+'</div>';return}
+  list.forEach(a=>{
+    const d=document.createElement('div');d.className='mod';d.innerHTML='<b></b>';d.firstChild.textContent=a.name;d.firstChild.title=a.name;
+    const mk=(t,ti,f,c)=>{const b=document.createElement('button');b.textContent=t;b.title=ti;b.className=c||'i';b.onclick=f;d.appendChild(b)};
+    mk('+ Add','Add to workspace',()=>addConf({app:a.id}),'p');
+    mk('✎','Edit',()=>openDlg(a));
+    mk('🗑','Delete',()=>{if(confirm('Delete “'+a.name+'”?')){apps=apps.filter(x=>x!==a);saveApps();renderLib()}});
+    L.appendChild(d);
+  });
+}
+function renderTabs(){
+  const T=$('tabs');T.innerHTML='';
+  ws.forEach(w=>{const t=document.createElement('div');t.className='tab'+(w.id===act?' on':'');t.textContent=w.name;t.title='Double-click to rename';
+    t.onclick=()=>{if(act!==w.id){act=w.id;saveWs();renderTabs();mount()}};
+    t.ondblclick=()=>{const n=prompt('Rename workspace',w.name);if(n){w.name=n.trim();saveWs();renderTabs()}};
+    if(w.id===act&&ws.length>1){const x=document.createElement('button');x.textContent='✕';x.title='Delete workspace';x.onclick=e=>{e.stopPropagation();if(confirm('Delete “'+w.name+'”?')){ws=ws.filter(v=>v!==w);act=ws[0].id;saveWs();renderTabs();mount()}};t.appendChild(x)}
+    T.appendChild(t)});
+  const a=document.createElement('div');a.className='tab';a.textContent='＋';a.onclick=()=>{const id='w'+Date.now();ws.push({id,name:'Workspace '+(ws.length+1),panels:[]});act=id;saveWs();renderTabs();mount()};T.appendChild(a);
+}
+function addConf(c){const conf=Object.assign({h:380,span:1,title:'',color:'',col:false},c);W().panels.push(conf);saveWs();build(conf);order()}
+function mount(){panels.forEach(p=>p.el.remove());panels=[];W().panels.forEach(build);order()}
+function layout(){panels.forEach(p=>{p.el.style.gridColumn='span '+Math.min(p.conf.span,cfg.cols);p.el.style.setProperty('--h',p.conf.h+'px');p.el.classList.toggle('col',!!p.conf.col);if(p.conf.color)p.el.style.setProperty('--pc',p.conf.color);else p.el.style.removeProperty('--pc');p.el.querySelector('.n').textContent=p.conf.title||p.a.name})}
+function build(conf){
+  const a=app(conf.app);if(!a)return;
+  const el=document.createElement('div');el.className='panel';
+  el.innerHTML='<div class="ph" draggable="true"><span class="dot"></span><span class="n"></span><button class="i" data-a="r" title="Reload">↻</button><button class="i" data-a="m" title="Maximize">⤢</button><button class="i" data-a="o" title="Panel options">⋯</button></div>';
+  const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-downloads allow-modals allow-popups allow-forms');
+  const p={el,f,conf,a};f.onload=()=>f.contentWindow.postMessage({shellState:state},'*');f.srcdoc=inject(a.html);el.appendChild(f);
+  const hd=el.querySelector('.ph');
+  hd.onclick=e=>{const k=e.target.dataset.a;if(!k)return;
+    if(k==='r')reload(p);
+    if(k==='m'){el.classList.toggle('max');e.target.textContent=el.classList.contains('max')?'⤡':'⤢'}
+    if(k==='o'){e.stopPropagation();openMenu(p,e.target)}};
+  hd.ondblclick=e=>{if(!e.target.dataset.a){conf.col=!conf.col;saveWs();layout()}};
+  hd.ondragstart=e=>{window._d=p;e.dataTransfer.setData('text/plain','x')};
+  el.ondragover=e=>{if(window._d){e.preventDefault();el.classList.add('over')}};
+  el.ondragleave=()=>el.classList.remove('over');
+  el.ondrop=e=>{el.classList.remove('over');const d=window._d;window._d=null;if(!d||d===p)return;e.preventDefault();
+    panels.splice(panels.indexOf(d),1);panels.splice(panels.indexOf(p),0,d);W().panels=panels.map(x=>x.conf);saveWs();order()};
+  panels.push(p);$('grid').appendChild(el);layout();
+}
+function reload(p){p.f.removeAttribute('srcdoc');p.f.srcdoc=inject(p.a.html)}
+function order(){panels.forEach((p,i)=>p.el.style.order=i);const e=$('emp');
+  if(!panels.length&&!e){const d=document.createElement('div');d.id='emp';d.className='empty';d.innerHTML='This workspace is empty.<br>Import an HTML app, then press “+ Add” in the sidebar.';$('grid').appendChild(d)}
+  if(panels.length&&e)e.remove()}
+const M=$('menu');
+function openMenu(p,btn){
+  const c=p.conf,r=btn.getBoundingClientRect();
+  const row=(l,key,opts)=>'<div class="m"><span>'+l+'</span>'+opts.map(([v,t])=>'<button data-k="'+key+'" data-v="'+v+'" class="'+(c[key]===v?'on':'')+'">'+t+'</button>').join('')+'</div>';
+  M.innerHTML=row('Width','span',[[1,'1'],[2,'2'],[3,'3'],[9,'Full']])+row('Height','h',[[260,'S'],[380,'M'],[520,'L'],[720,'XL']])+
+   '<div class="m"><span>Colour</span><div class="sw" style="gap:5px">'+['',...COLORS].map(x=>'<i data-k="color" data-v="'+x+'" style="background:'+(x||'var(--accent)')+';width:16px;height:16px"></i>').join('')+'</div></div>'+
+   '<button class="it" data-x="ren">✎ Rename</button><button class="it" data-x="col">'+(c.col?'▾ Expand':'▴ Collapse')+'</button><button class="it" data-x="dup">⧉ Duplicate</button><button class="it" data-x="rm" style="color:#dc2626">✕ Remove</button>';
+  M.style.display='block';M.style.left=Math.max(8,Math.min(r.left-170,innerWidth-236))+'px';M.style.top=(r.bottom+4)+'px';
+  M.onclick=e=>{e.stopPropagation();const t=e.target.closest('[data-k],[data-x]');if(!t)return;
+    if(t.dataset.k){let v=t.dataset.v;c[t.dataset.k]=t.dataset.k==='color'?v:+v;saveWs();layout();openMenu(p,btn);return}
+    const x=t.dataset.x;M.style.display='none';
+    if(x==='ren'){const n=prompt('Panel title',c.title||p.a.name);if(n!==null){c.title=n.trim();saveWs();layout()}}
+    if(x==='col'){c.col=!c.col;saveWs();layout()}
+    if(x==='dup'){addConf(Object.assign({},c))}
+    if(x==='rm'){p.el.remove();panels=panels.filter(v=>v!==p);W().panels=panels.map(v=>v.conf);saveWs();order()}};
+}
+addEventListener('click',()=>M.style.display='none');
+function broadcast(){panels.forEach(p=>p.f.contentWindow&&p.f.contentWindow.postMessage({shellState:state},'*'))}
+function renderInsp(){
+  const k=Object.keys(state);$('cnt').textContent=k.length;
+  const box=$('kvs');box.innerHTML=k.length?'':'<div class="hint">Nothing published yet.</div>';
+  k.forEach(key=>{const s=JSON.stringify(state[key]);const d=document.createElement('div');d.className='kv';
+    d.innerHTML='<div style="display:flex;gap:8px;align-items:center"><b style="flex:1"></b><small class="log"></small><button class="i">✕</button></div><pre></pre>';
+    d.querySelector('b').textContent=key;d.querySelector('small').textContent=(s.length/1024).toFixed(1)+' KB';
+    d.querySelector('pre').textContent=s.slice(0,600)+(s.length>600?'…':'');
+    d.querySelector('button').onclick=()=>{delete state[key];ls.set('shell-state',state);broadcast();renderInsp()};box.appendChild(d)});
+  $('log').innerHTML=log.slice(-8).reverse().map(l=>'<div><b>'+l.src+'</b> → <b>'+l.k+'</b> · '+l.t+'</div>').join('')||'—';
+}
+addEventListener('message',e=>{
+  if(!e.data||!e.data.shell)return;
+  const p=panels.find(x=>x.f.contentWindow===e.source);if(!p)return;
+  state=Object.assign({},state,{[e.data.k]:e.data.v});
+  if(!ls.set('shell-state',state))ls.set('shell-state',{});
+  log.push({src:p.conf.title||p.a.name,k:e.data.k,t:new Date().toLocaleTimeString()});
+  broadcast();renderInsp();
+});
+function openDlg(a){editing=a||null;$('dt').textContent=a?'Edit app':'New app';$('nm').value=a?a.name:'';
+  $('code').value=a?a.html:'<div id="o"></div>\n<script>\nshell.on(s => {\n  o.textContent = JSON.stringify(s);\n});\n<\/script>';$('dlg').showModal()}
+function saveApp(name,html){
+  if(editing){editing.name=name;editing.html=html;panels.filter(p=>p.a===editing).forEach(p=>{p.a=editing;reload(p)});layout()}
+  else apps.push({id:'a'+Date.now()+Math.random().toString(36).slice(2,5),name,html});
+  saveApps();renderLib();
+}
+async function importFiles(fs){let n=0;for(const f of fs){if(!/\.html?$/i.test(f.name))continue;editing=null;saveApp(f.name.replace(/\.html?$/i,''),await f.text());n++}toast(n?n+' app'+(n>1?'s':'')+' added to your library':'Only .html files are supported')}
+function dr(id){document.querySelectorAll('.drawer').forEach(d=>d.classList.toggle('open',d.id===id&&!d.classList.contains('open')))}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>document.querySelectorAll('.drawer').forEach(d=>d.classList.remove('open')));
+$('insp').onclick=()=>{renderInsp();dr('d-data')};$('set').onclick=()=>dr('d-set');
+$('sb').onclick=()=>{cfg.side=!cfg.side;apply()};
+$('q').oninput=renderLib;$('addBtn').onclick=()=>openDlg();$('cancel').onclick=()=>$('dlg').close();
+$('save').onclick=()=>{saveApp($('nm').value.trim()||'Custom app',$('code').value);$('dlg').close()};
+$('imp').onclick=()=>$('file').click();$('file').onchange=e=>{importFiles(e.target.files);e.target.value=''};
+$('rr').oninput=e=>{cfg.r=+e.target.value;apply()};$('gg').oninput=e=>{cfg.gap=+e.target.value;apply()};
+$('reset').onclick=()=>{cfg=Object.assign({},DEF);apply();layout()};
+$('wipe').onclick=()=>{state={};ls.set('shell-state',{});broadcast();renderInsp()};
+function dlJson(o,n){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:'application/json'}));a.download=n;a.click()}
+$('dl').onclick=()=>dlJson(state,'shared-data.json');
+$('exp').onclick=()=>dlJson({cfg,apps,ws},'app-shell-setup.json');
+$('impc').onclick=()=>$('cf').click();
+$('cf').onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());if(o.cfg)cfg=Object.assign({},DEF,o.cfg);if(o.apps)apps=o.apps;if(o.ws&&o.ws.length){ws=o.ws;act=ws[0].id}ls.set('shell-cfg',cfg);saveApps();saveWs();apply();renderLib();renderTabs();mount();toast('Setup imported')}catch(x){toast('That file is not a valid setup')}e.target.value=''};
+$('wn').value=ls.get('shell-name','My Workspace');$('wn').oninput=e=>ls.set('shell-name',e.target.value);
+let dc=0;addEventListener('dragenter',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){dc++;$('drop').style.display='grid'}});
+addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('drop').style.display='none'}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dc=0;$('drop').style.display='none';if(e.dataTransfer.files.length)importFiles(e.dataTransfer.files)});
+apply();renderLib();renderTabs();renderInsp();mount();
+</script>
+</body>
+</html>
