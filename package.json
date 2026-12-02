@@ -1,0 +1,17 @@
+{
+  "name": "app-shell",
+  "version": "1.0.0",
+  "description": "Offline multi-panel App Shell packaged with Capacitor",
+  "private": true,
+  "scripts": {
+    "cap:sync": "npx cap sync android",
+    "android:debug": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
